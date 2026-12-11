@@ -1,0 +1,47 @@
+{
+  "id": "hsck123",
+  "name": "黄色仓库·hsck123",
+  "version": "1.0.1",
+  "description": "黄色仓库 hsck123.com · 自动追踪镜像域名（记住的域名 + 页面镜像提示 + hsckN.u0u0.cc + hsckN.cctv38.com 号段探测 + 短域名 301 兜底）· 11 个分类（最新/国产新片/國產舊篇/无码中文字幕/有码中文字幕/日本无码/日本有码/骑兵破解/国产视频/欧美高清/动漫剧情）· 站内搜索（自动带 search2 token）· 详情页取正片 m3u8 直连 · 封面自动换成 CDN 域名（裸 IP 封面用播放目录的 vod.jpg 顶掉）",
+  "author": "自定义模块",
+  "runtime": "js",
+  "api": 1,
+  "adult": true,
+  "hosts": [
+    "hsck4.u0u0.cc",
+    "hsck123.com",
+    "www.hsck123.com",
+    "*.u0u0.cc",
+    "u0u0.cc",
+    "*.hsck123.com",
+    "cctv38.com",
+    "*.cctv38.com",
+    "cctv12306.com",
+    "*.cctv12306.com",
+    "hsck.cc",
+    "*.hsck.cc",
+    "hsck.tv",
+    "*.hsck.tv",
+    "cdn2020.com",
+    "*.cdn2020.com",
+    "97img.com",
+    "*.97img.com",
+    "cctv05.com",
+    "*.cctv05.com",
+    "23.225.11.173"
+  ],
+  "baseUrl": "https://hsck123.com",
+  "group": "18+",
+  "entryName": "黄色仓库",
+  "capabilities": [
+    "search"
+  ],
+  "aliases": [
+    "hsck123",
+    "黄色仓库",
+    "黄色仓库123",
+    "黄仓"
+  ],
+  "allowEmptyCatalog": true,
+  "noHostRotation": false
+}
