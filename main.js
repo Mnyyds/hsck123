@@ -29,25 +29,25 @@ var PUBLISHERS = [
 
 /* 主站 + 常用镜像，按优先级 */
 var KNOWN = [
-  'hsck4.u0u0.cc',
-  'hsck1.u0u0.cc',
   'hsck123.com',
-  'www.hsck123.com',
   'hsck1.cctv38.com',
   'hsck2.cctv38.com',
-  'hsck3.cctv38.com'
+  'hsck3.cctv38.com',
+  'www.hsck123.com',
+  'hsck4.u0u0.cc',
+  'hsck1.u0u0.cc'
 ];
 
 /* 镜像号段：hsckN.<base>，换域名基本就是换号段或者换 base
    u0u0.cc 这组现在只有 1~5，cctv38.com 那组铺到 40 */
 var MIRROR_BASES = [
-  { base: 'u0u0.cc', max: 8 },
-  { base: 'cctv38.com', max: 40 }
+  { base: 'cctv38.com', max: 40 },
+  { base: 'u0u0.cc', max: 8 }
 ];
 
 var TOKEN_FALLBACK = 'ndafeoafa';   // 搜索 token 一般从页面里现取，取不到才用这个
 var TTL_MS = 6 * 60 * 60 * 1000;    // 记住的域名多久复查一次
-var PROBE_LIMIT = 26;               // 一次探测最多试几个域名
+var PROBE_LIMIT = 12;               // 一次探测最多试几个域名
 var CACHE_MAX = 120;                // 本地记住多少条（列表点过、详情开过的条目）
 
 /* 封面 CDN：欧美 / 日本 / 骑兵 / 动漫这几类的封面挂在裸 IP 上，
@@ -138,7 +138,7 @@ function req(url, referer, timeoutMs) {
       url: url,
       method: 'GET',
       headers: headersFor(referer),
-      timeoutMs: timeoutMs || 15000,
+      timeoutMs: timeoutMs || 7000,
       anyStatus: true,
       followRedirects: true,
       limit: 4 * 1024 * 1024
@@ -255,7 +255,7 @@ function rememberHost(hostName) {
 /* 能打开首页列表就算这个域名活着 */
 function probe(hostName) {
   if (!hostName) return false;
-  var r = req(siteUrl(hostName, '/?p=1'), siteUrl(hostName, '/'), 8000);
+  var r = req(siteUrl(hostName, '/?p=1'), siteUrl(hostName, '/'), 5000);
   return okStatus(r.status) && looksLikePage(r.body);
 }
 
@@ -292,7 +292,7 @@ function discover() {
 
   /* 全都不通再看短域名 301 落到哪（落到另一套前端也没关系，试一下不亏） */
   for (i = 0; i < PUBLISHERS.length; i++) {
-    var r = req(PUBLISHERS[i], PUBLISHERS[i], 8000);
+    var r = req(PUBLISHERS[i], PUBLISHERS[i], 5000);
     var h = hostFromUrl(r.url);
     if (h && !seen[h] && probe(h)) {
       rememberHost(h);
@@ -325,8 +325,8 @@ function fetchPage(path, referer, opt) {
 
   var lastErr = null;
 
-  for (i = 0; i < order.length; i++) {
-    var r = req(siteUrl(order[i], path), referer || siteUrl(order[i], '/'), opt.timeoutMs || 15000);
+  for (i = 0; i < order.length && i < 6; i++) {
+    var r = req(siteUrl(order[i], path), referer || siteUrl(order[i], '/'), opt.timeoutMs || 7000);
 
     /* 记住的那个域名明确说「没有这条」，就是条目本身没了，不用再翻别的域名 */
     if (r.status === 404 && opt.failFast404 && i === 0) {
@@ -341,7 +341,7 @@ function fetchPage(path, referer, opt) {
 
   var fresh = discover();
   if (fresh && !seen[fresh]) {
-    var r2 = req(siteUrl(fresh, path), referer || siteUrl(fresh, '/'), opt.timeoutMs || 15000);
+    var r2 = req(siteUrl(fresh, path), referer || siteUrl(fresh, '/'), opt.timeoutMs || 7000);
     if (okStatus(r2.status) && looksLikePage(r2.body)) {
       learn(r2.body, fresh);
       return r2.body;
@@ -668,7 +668,7 @@ function parseDetail(body, id) {
   var cover = pickCover(alt, media);
   var date = detailDate(s);
 
-  var intro = CHANNEL + ' · hsck123.com';
+  var intro = CHANNEL;
   if (date) intro += ' · 更新于 ' + date;
 
   return {
@@ -763,7 +763,7 @@ function detail(sourceId) {
       cover: (cached && cached.cover) || '',
       media: (cached && cached.media) || '',
       date: (cached && cached.date) || '',
-      intro: CHANNEL + ' · hsck123.com'
+      intro: CHANNEL
     };
   }
 
@@ -843,7 +843,7 @@ function resolveMedia(task) {
   var referer = pageUrlOf(id);
 
   try {
-    var body = fetchPage('/view/?id=' + encodeURIComponent(id), referer, { timeoutMs: 12000 });
+    var body = fetchPage('/view/?id=' + encodeURIComponent(id), referer, { timeoutMs: 9000 });
     url = parseDetail(body, id).media;
   } catch (e) {
     url = '';
